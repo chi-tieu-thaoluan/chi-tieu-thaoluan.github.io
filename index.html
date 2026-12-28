@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sổ Chi Tiêu Vợ Chồng</title>
-  <link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
@@ -71,6 +71,15 @@ td:first-child,th:first-child{text-align:left}
 .keys button{margin:0;padding:14px 0;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:1.15rem;font-weight:500;touch-action:manipulation}
 .keys .wide{grid-column:span 2}
 .keys #save{background:var(--go);color:#fff;font-size:1.5rem}
+.chips{display:flex;gap:8px;margin-bottom:8px}
+.chips button{width:auto;margin:0;padding:8px 18px;border-radius:22px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.chips button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.neg{color:#c62828;font-weight:700;white-space:nowrap}
+:root[data-theme=dark] .neg{color:#ff7b72}
+.day{display:flex;justify-content:space-between;margin:18px 4px 8px;font-weight:600}
+.day .mute{font-size:.95rem}
+#list .card{margin-bottom:6px;cursor:pointer}
+.name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -92,7 +101,8 @@ td:first-child,th:first-child{text-align:left}
   <section id="t-home"></section>
 
   <section id="t-report" hidden>
-    <select id="who" aria-label="Người chi"><option value="">Cả hai người</option><option value="chong">Chồng</option><option value="vo">Vợ</option></select>
+    <input type="hidden" id="who">
+    <div class="chips"><button type="button" data-who="">Tất cả</button><button type="button" data-who="chong">Chồng</button><button type="button" data-who="vo">Vợ</button></div>
     <div id="list"></div>
   </section>
 
@@ -135,10 +145,11 @@ td:first-child,th:first-child{text-align:left}
 </div></nav>
 <div id="msg" role="status" hidden></div>
 
+<script src="config.js"></script>
 <script>
-// ===== DÁN CẤU HÌNH FIREBASE VÀO 2 DÒNG NÀY =====
-const API_KEY = "AIzaSyAE8X27ZJEqdIS7ivuH9dzCcJzIp7Nyyls";
-const PROJECT_ID = "chi-tieu-da6f9";
+// ===== CẤU HÌNH FIREBASE NẰM TRONG FILE config.js =====
+const API_KEY = window.FB_API_KEY || "";
+const PROJECT_ID = window.FB_PROJECT_ID || "";
 // ================================================
 const CATS = ["Mua đồ ăn cho gia đình","Mua sữa cho con","Mua bỉm cho con","Mua quần áo cho con","Mua nước giặt","Tiền điện","Tiền nước","Tiền mạng","Phí chung cư","Tiền học cho con","Xăng xe"];
 const E3D = "https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/";
@@ -242,15 +253,26 @@ function render(){
 
 function renderList(){
   const shown = rows.filter(x => !$("who").value || x.who===$("who").value).sort((x,y)=>y.date.localeCompare(x.date));
-  $("list").innerHTML = shown.length ? `<p class="mute">${shown.length} khoản, tổng ${money(shown.reduce((s,x)=>s+x.amount,0))}</p>` : "Chưa có khoản chi. Bấm nút + để thêm.";
+  document.querySelectorAll("[data-who]").forEach(k => k.classList.toggle("on", k.dataset.who===$("who").value));
+  const sum = l => l.reduce((t,x)=>t+x.amount,0);
+  const num = n => "-" + n.toLocaleString("vi-VN");
+  $("list").innerHTML = shown.length ? `<div class="mute">${shown.length} khoản chi, tổng <span class="neg">${money(sum(shown))}</span></div>` : "Chưa có khoản chi. Bấm nút + để thêm.";
+  let last = "";
   shown.forEach(x => {
-    const d = document.createElement("div");
-    d.className = "card";
-    d.innerHTML = `<div class="ico">${icon(x.item)}</div><div class="mid"><div class="row"><span></span><b>${money(x.amount)}</b></div>
-      <div class="row"><span class="mute"><span class="${x.who==="chong"?"h":"w"}">${NAMES[x.who]}</span>, ngày ${x.date.split("-").reverse().join("/")}</span><span class="act"></span></div></div>`;
-    d.querySelector(".mid span").textContent = x.item;
+    if(x.date !== last){
+      last = x.date;
+      const [y,m,d] = x.date.split("-");
+      const wd = ["Chủ Nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"][new Date(y,m-1,d).getDay()];
+      $("list").insertAdjacentHTML("beforeend", `<div class="day"><span class="mute">${wd}, ${d}/${m}</span><span class="neg">${num(sum(shown.filter(r=>r.date===x.date)))}</span></div>`);
+    }
+    const c = document.createElement("div");
+    c.className = "card";
+    c.innerHTML = `<div class="ico">${icon(x.item)}</div><div class="mid"><div class="name"></div><div class="mute">${NAMES[x.who]}</div><div class="act" hidden></div></div><div class="neg">${num(x.amount)}</div>`;
+    c.querySelector(".name").textContent = x.item;
     if(x.who === session.who){
-      const btn = (label,fn) => { const k=document.createElement("button"); k.className="sm"; k.textContent=label; k.onclick=fn; d.querySelector(".act").append(k); };
+      const act = c.querySelector(".act");
+      c.onclick = () => act.hidden = !act.hidden;
+      const btn = (label,fn) => { const k=document.createElement("button"); k.className="sm"; k.textContent=label; k.onclick=e=>{e.stopPropagation(); fn(e);}; act.append(k); };
       btn("Sửa", () => {
         resetForm(); editId=x.id; $("date").value=x.date;
         $("cat").value = CATS.includes(x.item) ? x.item : OTHER; $("cat").onchange();
@@ -267,7 +289,7 @@ function renderList(){
         }catch(err){ say("Chưa xoá được: " + err.message); }
       });
     }
-    $("list").append(d);
+    $("list").append(c);
   });
 }
 
@@ -323,7 +345,7 @@ $("cat").onchange = () => { $("other").hidden = $("cat").value!==OTHER; $("other
 document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
 $("plus").onclick = () => { resetForm(); tab("add"); };
 $("month").onchange = load;
-$("who").onchange = renderList;
+document.querySelectorAll("[data-who]").forEach(k => k.onclick = () => { $("who").value = k.dataset.who; renderList(); });
 let expr = "";
 function calc(e){
   const t = e.replace(/[+\-×÷]$/,"").match(/\d+|[+\-×÷]/g) || ["0"];

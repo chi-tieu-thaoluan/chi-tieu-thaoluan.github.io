@@ -259,7 +259,7 @@ function renderList(){
   const shown = rows.filter(x => !$("who").value || x.who===$("who").value).sort((x,y)=>x.date.localeCompare(y.date));
   document.querySelectorAll("[data-who]").forEach(k => k.classList.toggle("on", k.dataset.who===$("who").value));
   const sum = l => l.reduce((t,x)=>t+x.amount,0);
-  const num = n => "-" + n.toLocaleString("vi-VN");
+  const num = n => n.toLocaleString("vi-VN");
   $("list").innerHTML = shown.length ? `<div class="mute">${shown.length} khoản chi, tổng <span class="neg">${money(sum(shown))}</span></div>` : "Chưa có khoản chi. Bấm nút + để thêm.";
   let last = "";
   shown.forEach(x => {

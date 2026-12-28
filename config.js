@@ -1,2 +1,2 @@
-window.FB_API_KEY = "DAN_API_KEY_VAO_DAY";
-window.FB_PROJECT_ID = "DAN_PROJECT_ID_VAO_DAY";
+window.FB_API_KEY = "AIzaSyAE8X27ZJEqdIS7ivuH9dzCcJzIp7Nyyls";
+window.FB_PROJECT_ID = "chi-tieu-da6f9";

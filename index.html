@@ -124,7 +124,7 @@ td:first-child,th:first-child{text-align:left}
       <select id="cat" aria-label="Chi cho việc gì"></select>
       <input id="other" placeholder="Ghi nội dung chi" maxlength="100" hidden>
       <input id="amount" placeholder="0" readonly aria-label="Số tiền (đồng)">
-      <div class="keys"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="del" class="wide" aria-label="Xoá">⌫</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="+">+</button><button type="button" data-k="×">×</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="-">-</button><button type="button" data-k="÷">÷</button><button type="button" data-k="000">000</button><button type="button" data-k="0">0</button><button type="button" data-k="today">Hôm nay</button><button id="save" class="wide" aria-label="Lưu khoản chi">✓</button></div>
+      <div class="keys"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="del" class="wide" aria-label="Xoá">⌫</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="+">+</button><button type="button" data-k="×">×</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="-">-</button><button type="button" data-k="÷">÷</button><button type="button" data-k="000">000</button><button type="button" data-k="0">0</button><button type="button" data-k="clear">Xoá</button><button id="save" class="wide" aria-label="Lưu khoản chi">✓</button></div>
     </form>
   </section>
 
@@ -366,8 +366,8 @@ function calc(e){
 }
 const showExpr = () => $("amount").value = expr.replace(/\d+/g, n => (+n).toLocaleString("vi-VN"));
 function press(k){
-  if(k==="today") return $("date").value = today();
-  if(k==="del") expr = expr.slice(0,-1);
+  if(k==="clear") expr = "";
+  else if(k==="del") expr = expr.slice(0,-1);
   else if("+-×÷".includes(k)) { if(expr) expr = expr.replace(/[+\-×÷]$/,"") + k; }
   else if(expr.length<30) { expr += k; expr = expr.replace(/(^|[+\-×÷])0+(?=\d|$)/g, (m,o) => o + (/^0+$/.test(m.slice(o.length)) ? "0" : "")); }
   showExpr();
